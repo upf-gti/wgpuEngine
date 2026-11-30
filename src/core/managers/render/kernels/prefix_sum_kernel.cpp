@@ -69,7 +69,7 @@ void PrefixSumKernel::create_pass_recursive(WGPUBuffer data, uint32_t data_byte_
         { nullptr, get_string_view("ELEMENT_COUNT"), static_cast<double>(count) },
     };
 
-    pipeline_data->pipeline.create_compute_async(shader, "reduce_downsweep", constants);
+    pipeline_data->pipeline.create_compute(shader, "reduce_downsweep", constants);
 
     pipelines.push_back(pipeline_data);
 
@@ -85,7 +85,7 @@ void PrefixSumKernel::create_pass_recursive(WGPUBuffer data, uint32_t data_byte_
             { nullptr, get_string_view("ELEMENT_COUNT"), static_cast<double>(count) },
         };
 
-        block_sum_pipeline_data->pipeline.create_compute_async(shader, "add_block_sums", constants);
+        block_sum_pipeline_data->pipeline.create_compute(shader, "add_block_sums", constants);
         block_sum_pipeline_data->bind_group = pipeline_data->bind_group;
         block_sum_pipeline_data->dispatch_size = pipeline_data->dispatch_size;
 
@@ -100,7 +100,9 @@ void PrefixSumKernel::dispatch(WGPUComputePassEncoder compute_pass)
 #endif
 
     for (PipelineData* pipeline_data : pipelines) {
-        pipeline_data->pipeline.set(compute_pass);
+        if (!pipeline_data->pipeline.set(compute_pass)) {
+            continue;
+        }
 
         wgpuComputePassEncoderSetBindGroup(compute_pass, 0, pipeline_data->bind_group, 0, nullptr);
         wgpuComputePassEncoderDispatchWorkgroups(compute_pass, pipeline_data->dispatch_size.x, pipeline_data->dispatch_size.y, 1);

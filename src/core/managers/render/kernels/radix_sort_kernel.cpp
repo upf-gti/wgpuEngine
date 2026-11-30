@@ -89,7 +89,7 @@ RadixSortKernel::PipelineData* RadixSortKernel::create_block_sum_pipeline(WGPUBu
         { nullptr, get_string_view("CURRENT_BIT"), static_cast<double>(bit) },
     };
 
-    pipeline_data->pipeline.create_compute_async(block_sum_shader, "radix_sort", constants);
+    pipeline_data->pipeline.create_compute(block_sum_shader, "radix_sort", constants);
 
     return pipeline_data;
 }
@@ -139,7 +139,7 @@ RadixSortKernel::PipelineData* RadixSortKernel::create_reorder_pipeline(WGPUBuff
         { nullptr, get_string_view("CURRENT_BIT"), static_cast<double>(bit) },
     };
 
-    pipeline_data->pipeline.create_compute_async(reorder_shader, "radix_sort_reorder", constants);
+    pipeline_data->pipeline.create_compute(reorder_shader, "radix_sort_reorder", constants);
 
     return pipeline_data;
 }
